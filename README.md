@@ -1,59 +1,80 @@
-# Projeto de Machine Learning — Previsão de Desempenho Acadêmico
+# Projeto de Machine Learning — Previsão do Desempenho Acadêmico
 
-## Sobre o Projeto
+Projeto acadêmico de comparação de modelos de aprendizado de máquina para estimar notas e analisar estratégias de identificação de registros com possível risco acadêmico.
 
-Este projeto tem como objetivo desenvolver uma solução baseada em Inteligência Artificial e Machine Learning para prever o desempenho acadêmico de estudantes, auxiliando na identificação antecipada de possíveis dificuldades de aprendizagem e riscos de baixo rendimento escolar.
-
-A proposta utiliza dados relacionados ao histórico acadêmico e ao engajamento dos estudantes para construir modelos preditivos capazes de estimar suas notas e apoiar ações preventivas no ambiente educacional.
+**Trabalho relacionado ao artigo aceito no IV Seminário Internacional de Educação, Tecnologia e Desenvolvimento Humano (SIETDH 2026), GT 2 — Tecnologia, Inteligência Artificial e Sociedade.**
 
 ## Objetivos
 
-- Desenvolver modelos de Machine Learning para previsão de desempenho acadêmico.
-- Identificar padrões relacionados ao rendimento e ao engajamento dos estudantes.
-- Avaliar diferentes configurações de treinamento e desempenho dos modelos.
-- Utilizar as previsões como ferramenta de apoio à gestão pedagógica preventiva.
+- Estimar a nota final (`exam_score`) a partir de atributos acadêmicos e de engajamento.
+- Comparar modelos de regressão: Rede Neural Artificial, Random Forest e XGBoost.
+- Investigar estratégias de classificação de risco usando o limite de nota real inferior a 70 pontos.
+- Comparar o uso de SMOTE, Random Undersampling e um limiar exploratório de previsão.
 
-## Base de Dados
+## Base de dados
 
-O projeto utiliza uma base de dados obtida no Kaggle, contendo 10.000 registros de estudantes.
+O notebook utiliza `student_dataset_10000_rows.csv`, com 10.000 registros. São utilizados como atributos de entrada `study_hours`, `attendance`, `sleep_hours`, `internet_usage`, `assignments_completed` e `previous_score`. A variável-alvo da regressão é `exam_score`.
 
-Foram selecionados seis atributos relacionados ao histórico de desempenho e ao engajamento acadêmico, utilizando `exam_score` como variável-alvo para a previsão.
+A coluna `placement_status` não é utilizada como entrada, pois representa uma classificação derivada da nota final e poderia causar vazamento de informação. A documentação disponível não permite identificar de forma completa a publicação ou o responsável original pela base. Portanto, os resultados devem ser interpretados como experimentos realizados nesse conjunto de dados, sem generalização automática para uma população estudantil real.
 
-O pré-processamento inclui a divisão dos dados em conjuntos de treinamento, validação e teste, além da normalização das variáveis utilizando `StandardScaler`.
+## Metodologia implementada no notebook
 
-## Tecnologias e Bibliotecas
+- Divisão dos dados: 70% treinamento, 20% teste e 10% validação (`random_state=42`).
+- Padronização com `StandardScaler`, ajustado somente no conjunto de treinamento.
+- Rede Neural de regressão com duas camadas ocultas (32 e 16 neurônios), ativação ReLU, saída linear, Adam e 40 épocas.
+- Random Forest com `random_state=42`.
+- XGBoost com 100 estimadores, `learning_rate=0.1` e `random_state=42`.
+- Avaliação da regressão por RMSE no conjunto de teste.
+- Classificação de risco definida por nota real inferior a 70.
+- Experimentos adicionais com redes neurais de classificação treinadas com SMOTE e Random Undersampling aplicados somente ao conjunto de treinamento.
+- Análise exploratória com limiar de previsão de 68 pontos, mantendo 70 como limite para a classificação real.
 
-- **Python:** linguagem utilizada no desenvolvimento.
-- **Google Colab:** ambiente de desenvolvimento e execução do notebook.
-- **TensorFlow:** construção e treinamento de redes neurais artificiais.
-- **Scikit-learn:** pré-processamento e ferramentas de Machine Learning.
-- **Pandas:** manipulação e análise dos dados.
-- **NumPy:** operações numéricas.
-- **Matplotlib:** geração de gráficos.
-- **Grid Search:** experimentação e comparação de configurações de treinamento.
-- **Livelossplot:** acompanhamento visual das métricas durante o treinamento.
+## Resultados registrados no artigo
 
-## Desenvolvimento e Avaliação
+### Regressão — RMSE
 
-Foram realizados experimentos com diferentes quantidades de épocas de treinamento (2, 5, 40 e 50), buscando identificar uma configuração adequada para o desempenho do modelo.
+| Modelo | RMSE |
+|---|---:|
+| Rede Neural Artificial | 7,66 |
+| XGBoost | 7,97 |
+| Random Forest | 8,08 |
 
-Também foram avaliadas técnicas de tratamento do desbalanceamento dos dados, incluindo SMOTE e Undersampling, além do ajuste do limiar de decisão (*Threshold Tuning*).
+### Classificação de risco
 
-A configuração de 40 épocas apresentou o equilíbrio mais satisfatório entre as alternativas avaliadas. O limiar de decisão de 68,0 pontos foi utilizado como referência para a identificação de estudantes em situação de risco acadêmico.
+| Estratégia | VP | FN | FP | VN | Acurácia | Precisão | Sensibilidade | F1-score |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Rede Neural (limiar 70) | 202 | 132 | 57 | 1.609 | 90,55% | 77,99% | 60,48% | 68,13% |
+| Random Forest (limiar 70) | 193 | 141 | 58 | 1.608 | 90,05% | 76,89% | 57,78% | 65,98% |
+| XGBoost (limiar 70) | 198 | 136 | 65 | 1.601 | 89,95% | 75,29% | 59,28% | 66,33% |
+| Rede Neural + SMOTE | 288 | 46 | 239 | 1.427 | 85,75% | 54,65% | 86,23% | 66,90% |
+| Rede Neural + Undersampling | 286 | 48 | 260 | 1.406 | 84,60% | 52,38% | 85,63% | 65,00% |
+| Rede Neural (limiar 68) | 176 | 158 | 43 | 1.623 | 89,95% | 80,37% | 52,69% | 63,65% |
 
-## Resultados e Aplicabilidade
+Os resultados mostram o compromisso entre sensibilidade e precisão: SMOTE e Undersampling identificaram mais registros de risco, mas também produziram mais falsos positivos. O limiar exploratório de 68 reduziu falsos positivos, mas também reduziu a sensibilidade.
 
-A solução desenvolvida demonstra o potencial da utilização de Machine Learning na análise do desempenho acadêmico, permitindo identificar estudantes que podem necessitar de acompanhamento pedagógico adicional.
+## Limitações importantes
 
-Como possibilidade de evolução, o projeto poderá ser integrado futuramente a sistemas acadêmicos e plataformas educacionais, ampliando sua aplicação em instituições de ensino.
+- Foi utilizada uma única divisão dos dados, sem validação cruzada.
+- O limiar exploratório de 68 foi escolhido após comparação com 65 no próprio conjunto de teste. Por isso, seus resultados não constituem uma avaliação independente de um limiar previamente calibrado.
+- A origem bibliográfica da base não está documentada de forma suficiente.
+- A base é estática e não demonstra, por si só, que intervenções pedagógicas específicas reduziriam reprovação ou evasão.
+- As previsões devem ser tratadas como indicadores de apoio à triagem, nunca como decisões definitivas sobre estudantes.
 
-## Como Executar
+## Como executar
 
-1. Acesse o notebook `Trabalho_Machine_Learning.ipynb` disponível neste repositório.
-2. Abra o arquivo utilizando o Google Colab.
-3. Disponibilize a base de dados `student_dataset_10000_rows.csv` no ambiente de execução.
-4. Execute as células do notebook na sequência apresentada.
+1. Abra `Trabalho_Machine_Learning.ipynb` no Google Colab.
+2. Disponibilize o arquivo `student_dataset_10000_rows.csv` no ambiente do Colab.
+3. Execute as células na ordem apresentada.
 
-## Autores
+O notebook instala `livelossplot` durante a execução. As demais bibliotecas utilizadas incluem TensorFlow, pandas, NumPy, scikit-learn, Matplotlib, XGBoost e imbalanced-learn.
 
-Projeto acadêmico desenvolvido como atividade de estudo e aplicação prática de conceitos de Inteligência Artificial e Machine Learning.
+## Arquivos
+
+- `Trabalho_Machine_Learning.ipynb` — notebook atualizado a partir da versão exportada do Google Colab.
+- `README.md` — documentação do projeto e dos resultados descritos no artigo.
+
+## Autoria
+
+Davi Vinícius dos Santos Mello — Graduando em Análise e Desenvolvimento de Sistemas, UNINASSAU.
+
+Orientador: Emanoel Guilherme Barros.
