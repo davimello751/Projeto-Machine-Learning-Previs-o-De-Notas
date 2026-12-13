@@ -41,14 +41,31 @@ A coluna `placement_status` não é utilizada como entrada, pois representa uma 
 
 ### Classificação de risco
 
-| Estratégia | VP | FN | FP | VN | Acurácia | Precisão | Sensibilidade | F1-score |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Rede Neural (limiar 70) | 202 | 132 | 57 | 1.609 | 90,55% | 77,99% | 60,48% | 68,13% |
-| Random Forest (limiar 70) | 193 | 141 | 58 | 1.608 | 90,05% | 76,89% | 57,78% | 65,98% |
-| XGBoost (limiar 70) | 198 | 136 | 65 | 1.601 | 89,95% | 75,29% | 59,28% | 66,33% |
-| Rede Neural + SMOTE | 288 | 46 | 239 | 1.427 | 85,75% | 54,65% | 86,23% | 66,90% |
-| Rede Neural + Undersampling | 286 | 48 | 260 | 1.406 | 84,60% | 52,38% | 85,63% | 65,00% |
-| Rede Neural (limiar 68) | 176 | 158 | 43 | 1.623 | 89,95% | 80,37% | 52,69% | 63,65% |
+As métricas foram calculadas sobre os 2.000 registros do conjunto de teste, considerando como risco acadêmico as notas reais inferiores a 70 pontos.
+
+**Matrizes de confusão**
+
+| Estratégia | VP | FN | FP | VN |
+|---|---:|---:|---:|---:|
+| Rede Neural (70) | 202 | 132 | 57 | 1.609 |
+| Random Forest (70) | 193 | 141 | 58 | 1.608 |
+| XGBoost (70) | 198 | 136 | 65 | 1.601 |
+| Rede Neural + SMOTE | 288 | 46 | 239 | 1.427 |
+| Rede Neural + Undersampling | 286 | 48 | 260 | 1.406 |
+| Rede Neural (68) | 176 | 158 | 43 | 1.623 |
+
+**Métricas de classificação**
+
+| Estratégia | Acurácia | Precisão | Sensibilidade | F1-score |
+|---|---:|---:|---:|---:|
+| Rede Neural (70) | 90,55% | 77,99% | 60,48% | 68,13% |
+| Random Forest (70) | 90,05% | 76,89% | 57,78% | 65,98% |
+| XGBoost (70) | 89,95% | 75,29% | 59,28% | 66,33% |
+| Rede Neural + SMOTE | 85,75% | 54,65% | 86,23% | 66,90% |
+| Rede Neural + Undersampling | 84,60% | 52,38% | 85,63% | 65,00% |
+| Rede Neural (68) | 89,95% | 80,37% | 52,69% | 63,65% |
+
+*VP: verdadeiros positivos; FN: falsos negativos; FP: falsos positivos; VN: verdadeiros negativos.*
 
 Os resultados mostram o compromisso entre sensibilidade e precisão: SMOTE e Undersampling identificaram mais registros de risco, mas também produziram mais falsos positivos. O limiar exploratório de 68 reduziu falsos positivos, mas também reduziu a sensibilidade.
 
